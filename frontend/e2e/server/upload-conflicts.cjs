@@ -95,7 +95,7 @@ const until = async (f, what) => {
     // and nobody can see it.
     const isVisible = async (name) => {
       const [text, background] = await btn(name).evaluate((el) => {
-        const style = getComputedStyle(el);
+        const style = el.ownerDocument.defaultView.getComputedStyle(el);
         return [style.color, style.backgroundColor];
       });
       assert(!/, 0\)$|transparent/.test(background), `${name} has no background`);
