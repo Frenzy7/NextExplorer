@@ -1,0 +1,105 @@
+name: Fork build
+
+# This fork's own build: every test, then the upload prompt in a real browser,
+# and only then an image.
+on:
+  push:
+    branches: [main, overwrite-prompt]
+  workflow_dispatch:
+
+concurrency:
+  group: fork-build-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: Backend tests ${{ matrix.shard }}/4
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npx vitest run --shard=${{ matrix.shard }}/4 --testTimeout=30000
+        working-directory: backend
+
+  frontend:
+    name: Lint and frontend tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npm run lint
+      - run: npx vitest run --testTimeout=30000
+        working-directory: frontend
+
+  browser:
+    name: Upload prompt in a browser
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npm run build
+      - run: cp -r frontend/dist backend/src/public
+      - run: npx playwright install --with-deps --only-shell chromium
+      - name: Direct uploads
+        run: node frontend/e2e/server/upload-conflicts.cjs direct 3101 "$RUNNER_TEMP" "$RUNNER_TEMP/cache" false
+      - name: Chunked uploads, cache on another filesystem
+        if: always()
+        run: node frontend/e2e/server/upload-conflicts.cjs chunked 3102 "$RUNNER_TEMP" /dev/shm/nextexplorer-cache true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: browser-test
+          path: |
+            ${{ runner.temp }}/e2e-*/*.png
+            ${{ runner.temp }}/e2e-*/server.log
+
+  image:
+    name: Publish image
+    needs: [backend, frontend, browser]
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: name
+        run: |
+          echo "image=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/nextexplorer" >> "$GITHUB_OUTPUT"
+          echo "sha=${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/amd64
+          push: true
+          build-args: |
+            GIT_COMMIT=${{ github.sha }}
+            GIT_BRANCH=${{ github.ref_name }}
+            REPO_URL=https://github.com/${{ github.repository }}
+          tags: |
+            ${{ steps.name.outputs.image }}:latest
+            ${{ steps.name.outputs.image }}:${{ steps.name.outputs.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
