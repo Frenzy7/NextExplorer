@@ -34,6 +34,7 @@ import SpotlightSearch from '@/components/SpotlightSearch.vue';
 import FavoriteEditDialog from '@/components/FavoriteEditDialog.vue';
 import DestinationPickerDialog from '@/components/DestinationPickerDialog.vue';
 import OnlyOfficeTransferConfirm from '@/components/OnlyOfficeTransferConfirm.vue';
+import UploadConflictDialog from '@/components/UploadConflictDialog.vue';
 import SeparateDownloadConfirm from '@/components/SeparateDownloadConfirm.vue';
 import {
   Bars3Icon,
@@ -241,6 +242,7 @@ const handleGuestLogin = () => {
     <FavoriteEditDialog />
     <DestinationPickerDialog />
     <OnlyOfficeTransferConfirm />
+    <UploadConflictDialog />
     <SeparateDownloadConfirm />
     <NotificationToastContainer />
     <NotificationPanel />

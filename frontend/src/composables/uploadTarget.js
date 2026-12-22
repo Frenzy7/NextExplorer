@@ -14,13 +14,19 @@ import { apiBase } from '@/api';
  */
 
 /** The keys the server reads from the query, and the only ones sent. */
-const UPLOAD_META_KEYS = ['uploadTo', 'relativePath', 'resolvedRelativePath', 'uploadBatchId'];
+const UPLOAD_META_KEYS = [
+  'uploadTo',
+  'relativePath',
+  'resolvedRelativePath',
+  'uploadBatchId',
+  'onConflict',
+];
 
 /**
  * The endpoint a direct upload posts to.
  *
  * Everything that decides the destination travels in the query, so a wrong
- * answer here puts the file somewhere nobody asked for. Only the four keys the
+ * answer here puts the file somewhere nobody asked for. Only the keys the
  * server reads are sent, and only when they carry something: an empty value in
  * the query is not the same as its absence.
  */

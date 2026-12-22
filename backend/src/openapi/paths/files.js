@@ -457,6 +457,28 @@ module.exports = {
       },
     }),
   },
+  '/api/upload/conflicts': {
+    post: op({
+      id: 'findUploadConflicts',
+      summary: 'Which names of an upload are already taken',
+      description:
+        'Asked before any file is sent. Send `onConflict=replace` with a file, in the query of a direct upload or in the metadata of a resumable one, to replace the one there; its content is kept as an earlier version. Without it an upload takes the next free name.',
+      tag: 'Uploads',
+      access: 'account',
+      body: body(
+        obj(
+          { uploadTo: str(), paths: arrayOf(str('A path relative to `uploadTo`. At most 500.')) },
+          ['paths']
+        )
+      ),
+      responses: {
+        200: json(
+          obj({ conflicts: arrayOf(obj({}, [], { additionalProperties: true })) }, ['conflicts'])
+        ),
+        ...errors(400, 401, 403),
+      },
+    }),
+  },
   '/api/upload/finalizations': {
     get: op({
       id: 'listUploadFinalizations',

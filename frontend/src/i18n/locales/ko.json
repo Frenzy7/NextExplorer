@@ -415,6 +415,23 @@
     "uploads": "{count}개 {items} 업로드 중",
     "finalizing": "마무리 중"
   },
+  "uploadConflict": {
+    "fileTitle": "파일이 이미 존재합니다",
+    "folderTitle": "폴더가 이미 존재합니다",
+    "fileBody": "\"{name}\"이(가) 이 폴더에 이미 있습니다.",
+    "folderBody": "\"{name}\" 폴더가 여기에 이미 있습니다.",
+    "existing": "기존 항목",
+    "incoming": "업로드 중",
+    "replaceHint": "버전 기록이 켜져 있고 공간이 있으면, 바꾸기를 해도 이전 파일이 이전 버전으로 보관됩니다.",
+    "mergeHint": "병합하면 파일을 기존 폴더에 넣고, 이름이 같은 파일은 어떻게 할지 묻습니다.",
+    "cannotReplace": "이 파일을 바꿀 권한이 없습니다.",
+    "applyToAll": "남은 항목 모두에 동일하게 적용 ({count})",
+    "replace": "바꾸기",
+    "skip": "건너뛰기",
+    "keepBoth": "둘 다 유지",
+    "merge": "병합",
+    "cancelUpload": "업로드 취소"
+  },
   "info": {
     "aria": "정보 패널",
     "fileName": "파일 이름",
@@ -1272,7 +1289,8 @@
       "onlyoffice": "ONLYOFFICE",
       "collabora": "Collabora",
       "restore": "복원된 버전",
-      "external": "앱 외부에서 변경됨"
+      "external": "앱 외부에서 변경됨",
+      "upload": "업로드"
     },
     "actions": {
       "menu": "버전 작업",

@@ -8,9 +8,9 @@ const multer = require('multer');
 const { uploads } = require('../config/index');
 const { ensureDir, pathExists } = require('../utils/fsUtils');
 const { isTopLevelEntry, normalizeRelativePath } = require('../utils/pathUtils');
-const { placeWithoutOverwrite } = require('../utils/placeWithoutOverwrite');
 const { readMetaField } = require('../utils/requestUtils');
 const { ACTIONS, authorizeAndResolve } = require('./authorizationService');
+const { assertReplaceAllowed, placeUpload, wantsReplace } = require('./uploadConflictService');
 const { resolveFolderUploadRelativePath } = require('./uploadFolderTargetService');
 const { ensureStorageAvailable } = require('./uploadStorageGuard');
 const { sweepStaleUploadRemnants, UPLOADING_SUFFIX } = require('./uploadRemnants');
@@ -99,6 +99,7 @@ const resolveUploadPaths = async (req, file) => {
     destinationDir,
     logicalBase,
     logicalRelativePath: normalizeRelativePath(path.join(logicalBase, relativePath)),
+    onConflict: readUploadRoutingValue(req, 'onConflict'),
   };
 };
 
@@ -184,7 +185,8 @@ function CustomStorage() {
   // Custom multer storage engine for handling file uploads with:
   // - Access control checks
   // - Atomic-like writes via temporary files
-  // - A name that never replaces a file already holding it
+  // - A name that never replaces a file already holding it, unless the person
+  //   was asked and chose to
 }
 
 CustomStorage.prototype._handleFile = function handleFile(req, file, cb) {
@@ -204,8 +206,9 @@ CustomStorage.prototype._handleFile = function handleFile(req, file, cb) {
     };
 
     try {
-      const { destinationPath, destinationDir, logicalRelativePath, logicalBase } =
+      const { destinationPath, destinationDir, logicalRelativePath, logicalBase, onConflict } =
         await resolveUploadPaths(req, file);
+      const context = { user: req.user, guestSession: req.guestSession };
 
       const relDestDir = normalizeRelativePath(path.dirname(logicalRelativePath));
 
@@ -225,7 +228,6 @@ CustomStorage.prototype._handleFile = function handleFile(req, file, cb) {
       // lands in has to be authorized too. Otherwise a subfolder an admin
       // marked read-only or hidden would still accept uploads.
       if (relDestDir !== normalizeRelativePath(logicalBase)) {
-        const context = { user: req.user, guestSession: req.guestSession };
         const { allowed: destAllowed, accessInfo: destAccess } = await authorizeAndResolve(
           context,
           relDestDir,
@@ -234,6 +236,15 @@ CustomStorage.prototype._handleFile = function handleFile(req, file, cb) {
         if (!destAllowed) {
           throw new ForbiddenError(destAccess?.denialReason || 'Cannot upload files to this path.');
         }
+      }
+
+      // Refused before the bytes are read rather than after an hour of them.
+      if (wantsReplace(onConflict)) {
+        await assertReplaceAllowed({
+          target: destinationPath,
+          logicalPath: logicalRelativePath,
+          context,
+        });
       }
 
       createdDirectoryRoot = (await ensureDir(destinationDir)) || null;
@@ -361,14 +372,23 @@ CustomStorage.prototype._handleFile = function handleFile(req, file, cb) {
 
       try {
         // Taken by an operation that fails when the name is held, moving on to
-        // "name (1).ext" and so on: nothing already there is ever replaced. What
-        // was taken is what the response reports.
-        const placed = await placeWithoutOverwrite(temporaryPath, destinationDir, desiredName);
+        // "name (1).ext" and so on: nothing already there is replaced unless the
+        // upload says the person chose to. What was taken is what the response
+        // reports.
+        const placed = await placeUpload({
+          temporaryPath,
+          directory: destinationDir,
+          desiredName,
+          onConflict,
+          logicalPath: logicalRelativePath,
+          context,
+        });
         inFlight?.release();
         cb(null, {
           path: placed.path,
           size: outStream.bytesWritten,
           filename: placed.name,
+          replacedSize: placed.replacedSize,
           logicalPath: normalizeRelativePath(path.join(relDestDir, placed.name)),
         });
       } catch (placeErr) {
@@ -384,6 +404,13 @@ CustomStorage.prototype._handleFile = function handleFile(req, file, cb) {
 
 CustomStorage.prototype._removeFile = function removeFile(req, file, cb) {
   if (!file || !file.path) {
+    cb(null);
+    return;
+  }
+
+  // Multer takes back the files of a request that failed later on. One that
+  // replaced another stays: removing it would leave neither of the two.
+  if (Number.isFinite(file.replacedSize)) {
     cb(null);
     return;
   }

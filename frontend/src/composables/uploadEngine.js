@@ -9,13 +9,15 @@ import { useAppSettings } from '@/stores/appSettings';
 import { useVolumeUsageStore } from '@/stores/volumeUsage';
 import { useFolderSizeStore } from '@/stores/folderSize';
 import { useOperationTasksStore } from '@/stores/operationTasks';
-import { apiBase, normalizePath, reserveFolderUploadTarget } from '@/api';
+import { apiBase, findUploadConflicts, normalizePath, reserveFolderUploadTarget } from '@/api';
 import {
   directUploadEndpoint,
   folderUploadParts,
   uploadPermission,
   uploadBlockedMessage,
 } from './uploadTarget';
+import { resolveUploadConflicts } from './uploadConflicts';
+import { useUploadConflictPrompt } from './useUploadConflictPrompt';
 import { isDisallowedUpload } from '@/utils/uploads';
 // The fallback ladder lives in utils so it can be tested without Uppy, a Pinia
 // store and a browser around it.
@@ -62,6 +64,7 @@ export const createUploadEngine = async () => {
   const uploadTaskIds = new Map();
   const folderReservationByBatch = new Map();
   const notifyErrorOnce = createErrorNotifier(notificationsStore);
+  const conflictPrompt = useUploadConflictPrompt();
 
   let uppy = null;
   let uploadPluginMode = null;
@@ -104,6 +107,82 @@ export const createUploadEngine = async () => {
           resolvedRelativePath: [targetRoot, ...parts.slice(1)].join('/'),
         });
       });
+    }
+  };
+
+  // Files held back while the person is asked about them. Nothing of theirs is
+  // moving, and that is not a stalled upload.
+  const awaitingAnswer = new Set();
+  let lastQuestions = Promise.resolve();
+
+  /**
+   * Ask about the names already taken, and note each answer on its file.
+   *
+   * Batches take turns, so two uploads started together do not answer each
+   * other's question. A file is asked about once: one sent again in chunks
+   * after a direct upload failed keeps the answer it was given.
+   */
+  const settleConflicts = async (fileIDs) => {
+    const pending = (Array.isArray(fileIDs) ? fileIDs : [])
+      .map((fileId) => uppy?.getFile?.(fileId))
+      .filter((file) => file && !file.meta?.conflictChecked);
+    if (pending.length === 0) return;
+
+    pending.forEach((file) => awaitingAnswer.add(file.id));
+    const turn = lastQuestions;
+    let endTurn;
+    lastQuestions = new Promise((resolve) => {
+      endTurn = resolve;
+    });
+
+    try {
+      await turn;
+      const outcome = await resolveUploadConflicts({
+        files: pending.map((file) => ({
+          id: file.id,
+          uploadTo: normalizePath(file.meta?.uploadTo || ''),
+          path: (folderUploadParts(file) || [file.meta?.relativePath || file.name]).join('/'),
+          batch: file.meta?.uploadBatchId,
+          size: file.size,
+          modified: file.data?.lastModified,
+        })),
+        check: findUploadConflicts,
+        ask: conflictPrompt.ask,
+      });
+
+      pending.forEach(({ id }) => {
+        const file = uppy.getFile(id);
+        if (!file) return; // taken off the list while the question was open
+        if (outcome.cancelled || outcome.skip.has(id)) {
+          removeUploadFile(file);
+          return;
+        }
+        uppy.setFileMeta(id, {
+          conflictChecked: true,
+          onConflict: outcome.replace.has(id) ? 'replace' : '',
+          // Under the name it came with: the folder there receives it.
+          ...(outcome.merge.has(id)
+            ? { resolvedRelativePath: folderUploadParts(file).join('/') }
+            : {}),
+        });
+      });
+    } finally {
+      pending.forEach(({ id }) => {
+        awaitingAnswer.delete(id);
+        if (progressAt.has(id)) progressAt.set(id, { bytes: 0, at: Date.now() });
+      });
+      endTurn();
+    }
+  };
+
+  /** Everything decided before the first byte. What cannot be decided is not sent. */
+  const prepareUpload = async (fileIDs) => {
+    try {
+      await settleConflicts(fileIDs);
+      await reserveFolderUploadPaths(fileIDs);
+    } catch (error) {
+      notifyErrorOnce(error?.message || 'The upload could not be started.');
+      fileIDs.forEach((fileId) => removeUploadFile(uppy?.getFile?.(fileId)));
     }
   };
 
@@ -357,6 +436,7 @@ export const createUploadEngine = async () => {
           'relativePath',
           'resolvedRelativePath',
           'uploadBatchId',
+          'onConflict',
         ],
         removeFingerprintOnSuccess: true,
         storeFingerprintForResuming: false,
@@ -468,6 +548,15 @@ export const createUploadEngine = async () => {
   // errors, so a timer trips the fallback when a DIRECT upload freezes. Armed at
   // upload start (so even a 0-byte stall is caught) and cleared on `complete`.
   const progressAt = new Map(); // fileId -> { bytes, at }
+  // Replacing a file, the server reads both contents through before it answers,
+  // which on a large one takes longer than a stall does. Every byte has been
+  // sent by then: silence is the server working, and sending the file again
+  // would only start it over.
+  const isBeingReplaced = (file) => {
+    if (file?.meta?.onConflict !== 'replace') return false;
+    const total = Number(file.progress?.bytesTotal) || Number(file.size) || 0;
+    return total > 0 && (Number(file.progress?.bytesUploaded) || 0) >= total;
+  };
   let watchdogTimer = null;
   const clearFallbackTracking = () => {
     if (watchdogTimer) {
@@ -490,6 +579,7 @@ export const createUploadEngine = async () => {
       }
       const now = Date.now();
       for (const f of active) {
+        if (awaitingAnswer.has(f.id) || isBeingReplaced(f)) continue;
         const tracked = progressAt.get(f.id);
         if (tracked && now - tracked.at > DIRECT_STALL_MS) {
           progressAt.delete(f.id);
@@ -536,7 +626,7 @@ export const createUploadEngine = async () => {
     });
   });
 
-  uppy.addPreProcessor(reserveFolderUploadPaths);
+  uppy.addPreProcessor(prepareUpload);
 
   // Cookies carry auth; no token headers
   uppy.on('file-added', (file) => {
@@ -577,6 +667,7 @@ export const createUploadEngine = async () => {
       // the file or not, so a field left unset reaches the server as the
       // literal "undefined". Only folder uploads fill this one in.
       resolvedRelativePath: file?.meta?.resolvedRelativePath || '',
+      onConflict: file?.meta?.onConflict || '',
     });
     startUploadTask(file, uploadTo);
   });
@@ -615,7 +706,8 @@ export const createUploadEngine = async () => {
   uppy.on('upload-stalled', (_error, files) => {
     if (!inDirectMode()) return;
     (Array.isArray(files) ? files : []).forEach((file) => {
-      if (isLargeFile(file)) {
+      const current = uppy.getFile(file?.id) || file;
+      if (isLargeFile(file) && !isBeingReplaced(current)) {
         restartAsChunked(file, Number(file?.progress?.bytesUploaded) || 0);
       }
     });
@@ -744,6 +836,7 @@ export const createUploadEngine = async () => {
     if (uploadViewRefreshTimer) clearTimeout(uploadViewRefreshTimer);
     stopWatchingFinalization();
     clearFallbackTracking();
+    conflictPrompt.cancel();
     Array.from(uploadTaskIds.keys()).forEach(finishUploadTask);
     // Uppy v5 uses `destroy()`. Older versions had `close()` in some setups.
     uppy.destroy?.();

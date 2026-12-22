@@ -342,6 +342,21 @@ async function reserveFolderUploadTarget(destination, sourceRoot) {
 }
 
 /**
+ * Which of these paths, relative to `destination`, are already taken: `{ path,
+ * kind }`, and for a file its size, its date and whether it may be replaced.
+ */
+async function findUploadConflicts(destination, paths) {
+  const uploadTo = normalizePath(destination || '');
+  if (!uploadTo || !Array.isArray(paths) || paths.length === 0) return [];
+
+  const response = await requestJson('/api/upload/conflicts', {
+    method: 'POST',
+    body: JSON.stringify({ uploadTo, paths }),
+  });
+  return Array.isArray(response?.conflicts) ? response.conflicts : [];
+}
+
+/**
  * Create a blank Word, Excel or PowerPoint document.
  *
  * `format` is the extension the document will carry ('docx', 'xlsx', 'pptx');
@@ -703,6 +718,7 @@ export {
   getDeleteImpact,
   createFolder,
   reserveFolderUploadTarget,
+  findUploadConflicts,
   createFile,
   createOfficeDocument,
   renameItem,

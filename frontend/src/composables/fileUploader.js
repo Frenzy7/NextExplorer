@@ -3,7 +3,6 @@ import { getDroppedFiles } from '@uppy/utils';
 import { useFileStore } from '@/stores/fileStore';
 import { useNotificationsStore } from '@/stores/notifications';
 import { useAppSettings } from '@/stores/appSettings';
-import { reserveFolderUploadTarget } from '@/api';
 import { uploadPermission, uploadBlockedMessage } from './uploadTarget';
 import { isDisallowedUpload } from '@/utils/uploads';
 import {
@@ -144,7 +143,6 @@ export function useFileUploader() {
         const uploadBatchId = createUploadBatchId();
         const firstRelativePath = selectedFiles[0]?.webkitRelativePath || '';
         const sourceRoot = firstRelativePath.split('/').filter(Boolean)[0] || '';
-        let targetRoot = '';
 
         if (options.directory && selectedFiles.length > 0 && !sourceRoot) {
           notifyErrorOnce('Your browser did not provide the selected folder structure.');
@@ -153,29 +151,9 @@ export function useFileUploader() {
           return;
         }
 
-        if (options.directory && selectedFiles.length > 0) {
-          try {
-            const reservation = await reserveFolderUploadTarget(fileStore.currentPath, sourceRoot);
-            targetRoot = reservation?.targetRoot || '';
-            if (!targetRoot) throw new Error('The server did not reserve a destination folder.');
-          } catch (err) {
-            notifyErrorOnce(err?.message || 'Unable to reserve the destination folder.');
-            e.target.value = '';
-            resolve();
-            return;
-          }
-        }
-
-        files.value = selectedFiles.map((file) => {
-          const relativePath = file.webkitRelativePath || file.name;
-          const parts = relativePath.split('/').filter(Boolean);
-          const resolvedRelativePath =
-            targetRoot && parts.length > 0 ? [targetRoot, ...parts.slice(1)].join('/') : '';
-          return uppyFile(file, {
-            uploadBatchId,
-            ...(resolvedRelativePath ? { resolvedRelativePath } : {}),
-          });
-        });
+        // The folder's name is settled by the engine before anything is sent,
+        // as a dropped folder's is: it may have to ask what to do with it.
+        files.value = selectedFiles.map((file) => uppyFile(file, { uploadBatchId }));
 
         try {
           const engine = await engineReady;

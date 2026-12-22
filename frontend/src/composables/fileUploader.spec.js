@@ -61,6 +61,7 @@ vi.mock('@uppy/tus', () => {
 });
 
 const api = vi.hoisted(() => ({
+  findUploadConflicts: vi.fn(async () => []),
   reserveFolderUploadTarget: vi.fn(async (_to, sourceRoot) => ({
     targetRoot: `${sourceRoot} (1)`,
   })),
@@ -69,6 +70,7 @@ const api = vi.hoisted(() => ({
 vi.mock('@/api', () => ({
   apiBase: '',
   normalizePath: (value) => String(value || '').replace(/^\/+|\/+$/g, ''),
+  findUploadConflicts: (...args) => api.findUploadConflicts(...args),
   reserveFolderUploadTarget: (...args) => api.reserveFolderUploadTarget(...args),
 }));
 
@@ -96,6 +98,7 @@ const {
   resetUploadFallback,
 } = await import('./fileUploader');
 const { useUppyStore } = await import('@/stores/uppyStore');
+const { useUploadConflictPrompt } = await import('./useUploadConflictPrompt');
 
 const MiB = 1024 * 1024;
 const FALLBACK_KEY = 'nextExplorer_upload_fallback_chunk_mib';
@@ -147,7 +150,9 @@ const pick = async (options, files) => {
   const event = { target: { files, value: 'C:\\fakepath\\note.txt' } };
   await input.onchange(event);
   await pending;
-  await settle();
+  // Uppy starts an upload a few milliseconds after files arrive, and what
+  // happens to names already taken is settled as it starts.
+  await settle(50);
   return { input, event };
 };
 
@@ -181,6 +186,7 @@ beforeEach(() => {
   localStorage.clear();
   uploaders.installed = [];
   api.reserveFolderUploadTarget.mockClear();
+  api.findUploadConflicts.mockReset().mockResolvedValue([]);
 
   Object.assign(stores.file, {
     currentPath: 'Docs',
@@ -883,6 +889,193 @@ describe('choosing a folder from the picker', () => {
 
     expect(uppy.getFiles()).toHaveLength(0);
     expect(lastToast().heading).toBe('The server did not reserve a destination folder.');
+  });
+});
+
+describe('names that are already taken', () => {
+  const prompt = useUploadConflictPrompt();
+  const taken = (path, extra = {}) => ({
+    path,
+    kind: 'file',
+    size: 3,
+    modified: '2026-01-01T00:00:00.000Z',
+    canReplace: true,
+    ...extra,
+  });
+  const serverHolds = (...conflicts) =>
+    api.findUploadConflicts.mockImplementation(async (_to, paths) =>
+      conflicts.filter((conflict) => paths.includes(conflict.path))
+    );
+  const note = () => new File(['hello'], 'note.txt');
+
+  it('sends nothing until the question is answered, then says to replace', async () => {
+    serverHolds(taken('note.txt'));
+    const uppy = await mountUploader();
+
+    await pick({}, [note()]);
+    expect(api.findUploadConflicts).toHaveBeenCalledWith('Docs', ['note.txt']);
+    expect(prompt.question.value).toMatchObject({ kind: 'file', name: 'note.txt' });
+    expect(uppy.getFiles()[0].meta.onConflict).toBe('');
+
+    prompt.answer('replace');
+    await settle();
+
+    expect(uppy.getFiles()[0].meta.onConflict).toBe('replace');
+    expect(prompt.question.value).toBeNull();
+  });
+
+  it('keeps both without telling the server to replace', async () => {
+    serverHolds(taken('note.txt'));
+    const uppy = await mountUploader();
+
+    await pick({}, [note()]);
+    prompt.answer('keepBoth');
+    await settle();
+
+    expect(uppy.getFiles()[0].meta.onConflict).toBe('');
+  });
+
+  it('takes a skipped file off the list and sends the others', async () => {
+    serverHolds(taken('note.txt'));
+    const uppy = await mountUploader();
+
+    await pick({}, [note(), new File(['x'], 'other.txt')]);
+    prompt.answer('skip');
+    await settle();
+
+    expect(uppy.getFiles().map((file) => file.name)).toEqual(['other.txt']);
+    expect(stores.tasks.finishOperation).toHaveBeenCalledTimes(1);
+  });
+
+  it('sends nothing at all when the dialog is closed', async () => {
+    serverHolds(taken('note.txt'));
+    const uppy = await mountUploader();
+
+    await pick({}, [note(), new File(['x'], 'other.txt')]);
+    prompt.cancel();
+    await settle();
+
+    expect(uppy.getFiles()).toHaveLength(0);
+    expect(stores.notifications.addNotification).not.toHaveBeenCalled();
+  });
+
+  it('merges a folder under the name it has', async () => {
+    serverHolds({ path: 'Trip', kind: 'folder' }, taken('Trip/a.txt'));
+    const uppy = await mountUploader();
+
+    await pick({ directory: true }, [pickedFile('Trip/a.txt'), pickedFile('Trip/sub/b.txt')]);
+    expect(prompt.question.value).toMatchObject({ kind: 'folder', name: 'Trip' });
+    prompt.answer('merge');
+    await settle();
+    expect(prompt.question.value).toMatchObject({ kind: 'file', name: 'Trip/a.txt' });
+    prompt.answer('replace');
+    await settle();
+
+    expect(api.reserveFolderUploadTarget).not.toHaveBeenCalled();
+    expect(uppy.getFiles().map(({ meta }) => [meta.resolvedRelativePath, meta.onConflict])).toEqual(
+      [
+        ['Trip/a.txt', 'replace'],
+        ['Trip/sub/b.txt', ''],
+      ]
+    );
+  });
+
+  it('gives a folder a new name when both are kept', async () => {
+    serverHolds({ path: 'Trip', kind: 'folder' });
+    const uppy = await mountUploader();
+
+    await pick({ directory: true }, [pickedFile('Trip/a.txt')]);
+    prompt.answer('keepBoth');
+    await settle();
+
+    expect(uppy.getFiles()[0].meta.resolvedRelativePath).toBe('Trip (1)/a.txt');
+  });
+
+  it('does not send when the server could not be asked', async () => {
+    api.findUploadConflicts.mockRejectedValue(new Error('No answer'));
+    const uppy = await mountUploader();
+
+    await pick({}, [note()]);
+
+    expect(uppy.getFiles()).toHaveLength(0);
+    expect(lastToast().heading).toBe('No answer');
+  });
+
+  it('asks about one upload at a time', async () => {
+    serverHolds(taken('note.txt'), taken('other.txt'));
+    const uppy = await mountUploader();
+
+    await pick({}, [note()]);
+    await pick({}, [new File(['x'], 'other.txt')]);
+    expect(prompt.question.value.name).toBe('note.txt');
+    prompt.answer('replace');
+    await settle();
+    expect(prompt.question.value.name).toBe('other.txt');
+    prompt.answer('keepBoth');
+    await settle();
+
+    expect(uppy.getFiles().map((file) => file.meta.onConflict)).toEqual(['replace', '']);
+  });
+
+  // The watchdog restarts a large direct upload that sends nothing for twenty
+  // seconds. One waiting for an answer sends nothing either.
+  it('does not take a large file waiting for an answer for a stalled one', async () => {
+    serverHolds(taken('big.zip'));
+    const uppy = await mountUploader();
+    const big = new File(['x'], 'big.zip');
+    Object.defineProperty(big, 'size', { value: 100 * MiB });
+
+    await pick({}, [big]);
+    const [{ id }] = uppy.getFiles();
+    await settle(120000);
+
+    expect(getUploadFallbackMiB()).toBeNull();
+    expect(prompt.question.value.name).toBe('big.zip');
+    prompt.answer('replace');
+    await settle(15000);
+    expect(uppy.getFiles().map((file) => file.id)).toEqual([id]);
+    expect(getUploadFallbackMiB()).toBeNull();
+
+    // Sent now, and silent: this is the stall the watchdog is for. The restart
+    // keeps the answer and does not ask again.
+    await settle(30000);
+    expect(getUploadFallbackMiB()).not.toBeNull();
+    expect(uppy.getFiles()[0].meta.onConflict).toBe('replace');
+    expect(prompt.question.value).toBeNull();
+  });
+});
+
+describe('a large replacement the server is still putting in place', () => {
+  const sentWhole = async (onConflict) => {
+    const uppy = await mountUploader();
+    const big = new File(['x'], 'big.zip');
+    Object.defineProperty(big, 'size', { value: 100 * MiB });
+    await pick({}, [big]);
+    const [file] = uppy.getFiles();
+    uppy.setFileMeta(file.id, { onConflict });
+    const progress = { uploadStarted: 1, bytesUploaded: 100 * MiB, bytesTotal: 100 * MiB };
+    uppy.setFileState(file.id, { progress });
+    uppy.emit('upload-progress', uppy.getFile(file.id), progress);
+    return { uppy, id: file.id };
+  };
+
+  it('is not sent again while it is silent', async () => {
+    const { uppy, id } = await sentWhole('replace');
+
+    await settle(60000);
+    uppy.emit('upload-stalled', new Error('stalled'), [uppy.getFile(id)]);
+    await settle(50);
+
+    expect(getUploadFallbackMiB()).toBeNull();
+    expect(uppy.getFiles().map((file) => file.id)).toEqual([id]);
+  });
+
+  it('is told apart from any other silent upload, which still is', async () => {
+    await sentWhole('');
+
+    await settle(60000);
+
+    expect(getUploadFallbackMiB()).not.toBeNull();
   });
 });
 

@@ -415,6 +415,23 @@
     "uploads": "Se încarcă {count} {items}",
     "finalizing": "Se finalizează"
   },
+  "uploadConflict": {
+    "fileTitle": "Fișierul există deja",
+    "folderTitle": "Dosarul există deja",
+    "fileBody": "„{name}” se află deja în acest dosar.",
+    "folderBody": "Există deja aici un dosar numit „{name}”.",
+    "existing": "Deja existent",
+    "incoming": "Se încarcă",
+    "replaceHint": "Înlocuirea păstrează fișierul vechi ca versiune anterioară dacă istoricul versiunilor este activat și are loc pentru el.",
+    "mergeHint": "Îmbinarea pune fișierele în dosarul existent și întreabă ce să facă cu fișierele cu același nume.",
+    "cannotReplace": "Nu aveți permisiunea de a înlocui acest fișier.",
+    "applyToAll": "Aplicați la fel pentru toate cele rămase ({count})",
+    "replace": "Înlocuiți",
+    "skip": "Omiteți",
+    "keepBoth": "Păstrați-le pe ambele",
+    "merge": "Îmbinați",
+    "cancelUpload": "Anulează încărcarea"
+  },
   "info": {
     "aria": "Panou informații",
     "fileName": "Nume fișier",
@@ -1272,7 +1289,8 @@
       "onlyoffice": "ONLYOFFICE",
       "collabora": "Collabora",
       "restore": "Versiune restaurată",
-      "external": "Modificat în afara aplicației"
+      "external": "Modificat în afara aplicației",
+      "upload": "Încărcare"
     },
     "actions": {
       "menu": "Acțiuni pentru versiune",

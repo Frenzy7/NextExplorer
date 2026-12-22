@@ -415,6 +415,23 @@
     "resumeUploads": "Uploads hervatten",
     "finalizing": "Bezig met afronden"
   },
+  "uploadConflict": {
+    "fileTitle": "Bestand bestaat al",
+    "folderTitle": "Map bestaat al",
+    "fileBody": "\"{name}\" staat al in deze map.",
+    "folderBody": "Er staat hier al een map met de naam \"{name}\".",
+    "existing": "Al aanwezig",
+    "incoming": "Wordt geüpload",
+    "replaceHint": "Vervangen bewaart het oude bestand als eerdere versie als de versiegeschiedenis aan staat en er ruimte voor is.",
+    "mergeHint": "Samenvoegen zet de bestanden in de bestaande map en vraagt wat er moet gebeuren met bestanden met dezelfde naam.",
+    "cannotReplace": "U hebt geen toestemming om dit bestand te vervangen.",
+    "applyToAll": "Hetzelfde doen voor alle resterende ({count})",
+    "replace": "Vervangen",
+    "skip": "Overslaan",
+    "keepBoth": "Beide behouden",
+    "merge": "Samenvoegen",
+    "cancelUpload": "Upload annuleren"
+  },
   "info": {
     "aria": "Infopaneel",
     "fileName": "Bestandsnaam",
@@ -1272,7 +1289,8 @@
       "onlyoffice": "ONLYOFFICE",
       "collabora": "Collabora",
       "restore": "Teruggezette versie",
-      "external": "Buiten de app gewijzigd"
+      "external": "Buiten de app gewijzigd",
+      "upload": "Upload"
     },
     "actions": {
       "menu": "Versieacties",

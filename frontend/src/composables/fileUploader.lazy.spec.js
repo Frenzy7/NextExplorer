@@ -22,6 +22,7 @@ vi.mock('./uploadEngine', () => ({
 }));
 
 vi.mock('@/api', () => ({
+  findUploadConflicts: vi.fn(async () => []),
   reserveFolderUploadTarget: vi.fn(async (_to, root) => ({ targetRoot: root })),
 }));
 

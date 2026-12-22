@@ -415,6 +415,23 @@
     "uploads": "Przesyłanie {count} {items}",
     "finalizing": "Finalizowanie"
   },
+  "uploadConflict": {
+    "fileTitle": "Plik już istnieje",
+    "folderTitle": "Folder już istnieje",
+    "fileBody": "„{name}” już jest w tym folderze.",
+    "folderBody": "Folder o nazwie „{name}” już tu jest.",
+    "existing": "Już istnieje",
+    "incoming": "Przesyłany",
+    "replaceHint": "Opcja „Zastąp” zachowuje stary plik jako wcześniejszą wersję, jeśli historia wersji jest włączona i ma na niego miejsce.",
+    "mergeHint": "Opcja „Scal” umieszcza pliki w istniejącym folderze i pyta o pliki o tej samej nazwie.",
+    "cannotReplace": "Nie masz uprawnień do zastąpienia tego pliku.",
+    "applyToAll": "Zrób to samo dla wszystkich pozostałych ({count})",
+    "replace": "Zastąp",
+    "skip": "Pomiń",
+    "keepBoth": "Zachowaj oba",
+    "merge": "Scal",
+    "cancelUpload": "Anuluj przesyłanie"
+  },
   "info": {
     "aria": "Panel informacji",
     "fileName": "Nazwa pliku",
@@ -1272,7 +1289,8 @@
       "onlyoffice": "ONLYOFFICE",
       "collabora": "Collabora",
       "restore": "Przywrócona wersja",
-      "external": "Zmieniono poza aplikacją"
+      "external": "Zmieniono poza aplikacją",
+      "upload": "Przesłanie"
     },
     "actions": {
       "menu": "Działania na wersji",

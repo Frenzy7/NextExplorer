@@ -415,6 +415,23 @@
     "uploads": "Téléversement de {count} {items}",
     "finalizing": "Finalisation"
   },
+  "uploadConflict": {
+    "fileTitle": "Le fichier existe déjà",
+    "folderTitle": "Le dossier existe déjà",
+    "fileBody": "« {name} » est déjà dans ce dossier.",
+    "folderBody": "Un dossier nommé « {name} » est déjà présent ici.",
+    "existing": "Déjà présent",
+    "incoming": "Téléversement",
+    "replaceHint": "Remplacer garde l'ancien fichier comme version antérieure si l'historique des versions est activé et a assez de place pour lui.",
+    "mergeHint": "Fusionner place les fichiers dans le dossier existant et vous interroge pour les fichiers portant le même nom.",
+    "cannotReplace": "Vous n'avez pas l'autorisation de remplacer ce fichier.",
+    "applyToAll": "Faire de même pour tous les éléments restants ({count})",
+    "replace": "Remplacer",
+    "skip": "Ignorer",
+    "keepBoth": "Garder les deux",
+    "merge": "Fusionner",
+    "cancelUpload": "Annuler le téléversement"
+  },
   "info": {
     "aria": "Panneau d'informations",
     "fileName": "Nom du fichier",
@@ -1272,7 +1289,8 @@
       "onlyoffice": "ONLYOFFICE",
       "collabora": "Collabora",
       "restore": "Version restaurée",
-      "external": "Modifié hors de l'application"
+      "external": "Modifié hors de l'application",
+      "upload": "Téléversement"
     },
     "actions": {
       "menu": "Actions sur la version",

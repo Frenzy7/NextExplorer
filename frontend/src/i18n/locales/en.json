@@ -415,6 +415,23 @@
     "uploads": "Uploading {count} {items}",
     "finalizing": "Finishing up"
   },
+  "uploadConflict": {
+    "fileTitle": "File already exists",
+    "folderTitle": "Folder already exists",
+    "fileBody": "“{name}” is already in this folder.",
+    "folderBody": "A folder named “{name}” is already here.",
+    "existing": "Already there",
+    "incoming": "Uploading",
+    "replaceHint": "Replace keeps the old file as an earlier version when version history is on and has room for it.",
+    "mergeHint": "Merge puts the files into the existing folder and asks about files with the same name.",
+    "cannotReplace": "You do not have permission to replace this file.",
+    "applyToAll": "Do the same for all remaining ({count})",
+    "replace": "Replace",
+    "skip": "Skip",
+    "keepBoth": "Keep both",
+    "merge": "Merge",
+    "cancelUpload": "Cancel upload"
+  },
   "info": {
     "aria": "Info panel",
     "fileName": "File Name",
@@ -1272,7 +1289,8 @@
       "onlyoffice": "ONLYOFFICE",
       "collabora": "Collabora",
       "restore": "Restored version",
-      "external": "Changed outside the app"
+      "external": "Changed outside the app",
+      "upload": "Upload"
     },
     "actions": {
       "menu": "Version actions",

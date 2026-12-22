@@ -5,6 +5,7 @@ const fs = require('fs/promises');
 const { createUploadMiddleware } = require('../services/uploadService');
 const { handleTusUpload, listFinalizations } = require('../services/tusUploadService');
 const { reserveFolderUploadTarget } = require('../services/uploadFolderTargetService');
+const { findUploadConflicts } = require('../services/uploadConflictService');
 const { responseEndCompat } = require('../middleware/responseEndCompat');
 const { describeBytes, explainMultipartRefusals } = require('../middleware/multipartRefusals');
 const { uploads } = require('../config/index');
@@ -86,6 +87,22 @@ router.post(
   })
 );
 
+/**
+ * Which names of an upload are already taken, asked before any file is sent so
+ * the person can choose what happens to each.
+ */
+router.post(
+  '/upload/conflicts',
+  asyncHandler(async (req, res) => {
+    const conflicts = await findUploadConflicts({
+      uploadTo: normalizeRelativePath(req.body?.uploadTo || ''),
+      paths: req.body?.paths,
+      context: { user: req.user, guestSession: req.guestSession },
+    });
+    res.json({ conflicts });
+  })
+);
+
 router.post(
   '/upload',
   acceptFiles,
@@ -103,7 +120,11 @@ router.post(
 
       // The file's exact size is already known here: the index takes a precise
       // positive delta, with no filesystem traversal of its own.
-      folderSizeHooks.onFileWritten(file.path, stats.size);
+      if (Number.isFinite(file.replacedSize)) {
+        folderSizeHooks.onFileReplaced(file.path, file.replacedSize, stats.size);
+      } else {
+        folderSizeHooks.onFileWritten(file.path, stats.size);
+      }
 
       // Prefer logicalPath set by upload service; fall back to empty string
       const logicalPath = normalizeRelativePath(file.logicalPath || '');

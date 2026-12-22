@@ -415,6 +415,23 @@
     "uploads": "Laddar upp {count} {items}",
     "finalizing": "Slutför"
   },
+  "uploadConflict": {
+    "fileTitle": "Filen finns redan",
+    "folderTitle": "Mappen finns redan",
+    "fileBody": "”{name}” finns redan i den här mappen.",
+    "folderBody": "Det finns redan en mapp med namnet ”{name}” här.",
+    "existing": "Finns redan",
+    "incoming": "Laddas upp",
+    "replaceHint": "Ersätt behåller den gamla filen som en tidigare version när versionshistoriken är på och har plats för den.",
+    "mergeHint": "Slå samman lägger filerna i den befintliga mappen och frågar om filer med samma namn.",
+    "cannotReplace": "Du har inte behörighet att ersätta den här filen.",
+    "applyToAll": "Gör samma sak för alla återstående ({count})",
+    "replace": "Ersätt",
+    "skip": "Hoppa över",
+    "keepBoth": "Behåll båda",
+    "merge": "Slå samman",
+    "cancelUpload": "Avbryt uppladdning"
+  },
   "info": {
     "aria": "Infopanel",
     "fileName": "Filnamn",
@@ -1272,7 +1289,8 @@
       "onlyoffice": "ONLYOFFICE",
       "collabora": "Collabora",
       "restore": "Återställd version",
-      "external": "Ändrad utanför appen"
+      "external": "Ändrad utanför appen",
+      "upload": "Uppladdning"
     },
     "actions": {
       "menu": "Åtgärder för versionen",

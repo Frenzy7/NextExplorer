@@ -672,6 +672,10 @@ const tour = async (app, { volume, requireFresh }) => {
     'POST /api/upload/folder-session',
     admin.post('/api/upload/folder-session').send({ uploadTo: 'Documents', sourceRoot: 'Lot' })
   );
+  await call(
+    'POST /api/upload/conflicts',
+    admin.post('/api/upload/conflicts').send({ uploadTo: 'Documents', paths: ['envoi.txt'] })
+  );
   const tusCreated = await call(
     'POST /api/upload/tus',
     admin

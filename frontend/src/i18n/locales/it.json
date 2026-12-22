@@ -415,6 +415,23 @@
     "uploads": "Caricamento di {count} {items}",
     "finalizing": "Completamento"
   },
+  "uploadConflict": {
+    "fileTitle": "Il file esiste già",
+    "folderTitle": "La cartella esiste già",
+    "fileBody": "«{name}» è già presente in questa cartella.",
+    "folderBody": "Qui è già presente una cartella denominata «{name}».",
+    "existing": "Già presente",
+    "incoming": "In caricamento",
+    "replaceHint": "Sostituisci conserva il vecchio file come versione precedente se la cronologia delle versioni è attiva e ha spazio per contenerlo.",
+    "mergeHint": "Unisci inserisce i file nella cartella esistente e chiede cosa fare con i file con lo stesso nome.",
+    "cannotReplace": "Non hai il permesso di sostituire questo file.",
+    "applyToAll": "Fai lo stesso per tutti i rimanenti ({count})",
+    "replace": "Sostituisci",
+    "skip": "Salta",
+    "keepBoth": "Mantieni entrambi",
+    "merge": "Unisci",
+    "cancelUpload": "Annulla caricamento"
+  },
   "info": {
     "aria": "Pannello informazioni",
     "fileName": "Nome file",
@@ -1272,7 +1289,8 @@
       "onlyoffice": "ONLYOFFICE",
       "collabora": "Collabora",
       "restore": "Versione ripristinata",
-      "external": "Modificato fuori dall'app"
+      "external": "Modificato fuori dall'app",
+      "upload": "Caricamento"
     },
     "actions": {
       "menu": "Azioni sulla versione",

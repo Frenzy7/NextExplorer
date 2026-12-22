@@ -415,6 +415,23 @@
     "uploads": "正在上傳 {count} 個{items}",
     "finalizing": "正在收尾"
   },
+  "uploadConflict": {
+    "fileTitle": "檔案已存在",
+    "folderTitle": "檔案夾已存在",
+    "fileBody": "此檔案夾中已有「{name}」。",
+    "folderBody": "此處已有名為「{name}」的檔案夾。",
+    "existing": "現有項目",
+    "incoming": "正在上傳",
+    "replaceHint": "如果版本歷程記錄已開啟且有足夠空間，「取代」會將舊檔案保留為先前版本。",
+    "mergeHint": "「合併」會將檔案放入現有檔案夾，並就同名檔案向您詢問。",
+    "cannotReplace": "您沒有取代此檔案的權限。",
+    "applyToAll": "對所有剩餘項目執行相同操作（{count}）",
+    "replace": "取代",
+    "skip": "略過",
+    "keepBoth": "保留兩者",
+    "merge": "合併",
+    "cancelUpload": "取消上傳"
+  },
   "info": {
     "aria": "資訊面板",
     "fileName": "檔案名",
@@ -1272,7 +1289,8 @@
       "onlyoffice": "ONLYOFFICE",
       "collabora": "Collabora",
       "restore": "還原的版本",
-      "external": "在應用程式外修改"
+      "external": "在應用程式外修改",
+      "upload": "上傳"
     },
     "actions": {
       "menu": "版本動作",

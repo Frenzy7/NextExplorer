@@ -415,6 +415,23 @@
     "uploads": "正在上传 {count} 个{items}",
     "finalizing": "正在收尾"
   },
+  "uploadConflict": {
+    "fileTitle": "文件已存在",
+    "folderTitle": "文件夹已存在",
+    "fileBody": "此文件夹中已有“{name}”。",
+    "folderBody": "此处已有名为“{name}”的文件夹。",
+    "existing": "现有项目",
+    "incoming": "正在上传",
+    "replaceHint": "如果版本历史记录已开启且有足够空间，“替换”会将旧文件保留为历史版本。",
+    "mergeHint": "“合并”会将文件放入现有文件夹，并就同名文件向您询问。",
+    "cannotReplace": "您没有替换此文件的权限。",
+    "applyToAll": "对所有剩余项目执行相同操作（{count}）",
+    "replace": "替换",
+    "skip": "跳过",
+    "keepBoth": "保留两者",
+    "merge": "合并",
+    "cancelUpload": "取消上传"
+  },
   "info": {
     "aria": "信息面板",
     "fileName": "文件名",
@@ -1272,7 +1289,8 @@
       "onlyoffice": "ONLYOFFICE",
       "collabora": "Collabora",
       "restore": "恢复的版本",
-      "external": "在应用外修改"
+      "external": "在应用外修改",
+      "upload": "上传"
     },
     "actions": {
       "menu": "版本操作",

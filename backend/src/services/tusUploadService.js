@@ -13,12 +13,13 @@ const { isTopLevelEntry, normalizeRelativePath } = require('../utils/pathUtils')
 const { placeWithoutOverwrite } = require('../utils/placeWithoutOverwrite');
 const { ACTIONS, authorizeAndResolve } = require('./authorizationService');
 const activityLog = require('./activityLog');
+const { assertReplaceAllowed, placeUpload, wantsReplace } = require('./uploadConflictService');
 const { resolveFolderUploadRelativePath } = require('./uploadFolderTargetService');
 const { ensureStorageAvailable } = require('./uploadStorageGuard');
 const { sweepStaleUploadRemnants, UPLOADING_SUFFIX } = require('./uploadRemnants');
 const { getSystemSettings } = require('./settingsService');
 const folderSizeHooks = require('./folderSizeHooks');
-const { InsufficientStorageError } = require('../errors/AppError');
+const { ForbiddenError, InsufficientStorageError } = require('../errors/AppError');
 const logger = require('../utils/logger');
 
 const TUS_PATH = '/api/upload/tus';
@@ -377,6 +378,8 @@ const resolveTusUploadTarget = async (nodeReq, metadata = {}) => {
     destinationDir,
     logicalBase,
     logicalRelativePath,
+    onConflict: metadataValue(metadata.onConflict),
+    context,
   };
 };
 
@@ -428,15 +431,24 @@ const copyWithProgress = async (source, destination, onProgress) => {
  * was free when it was chosen, not when the file arrived: whatever came under
  * it in between, another upload, a copy, a file saved over SMB, was replaced by
  * the rename at the end, which replaces a file silently.
+ *
+ * With `onConflict` set to replace, the person was asked and chose to: the
+ * file there is replaced, and kept as an earlier version.
  */
-const moveFile = async (source, directory, desiredName, onProgress) => {
+const moveFile = async (source, target, onProgress) => {
+  const { destinationDir: directory, logicalRelativePath, onConflict, context } = target;
+  const desiredName = path.basename(target.destinationPath);
+  const replacing = wantsReplace(onConflict);
+
   // One filesystem: the cache file is linked under the name, which fails when
   // the name is taken and moves on to "name (1).ext".
-  try {
-    return await placeWithoutOverwrite(source, directory, desiredName);
-  } catch (err) {
-    if (err?.code !== 'EXDEV') {
-      throw err;
+  if (!replacing) {
+    try {
+      return await placeWithoutOverwrite(source, directory, desiredName);
+    } catch (err) {
+      if (err?.code !== 'EXDEV') {
+        throw err;
+      }
     }
   }
 
@@ -454,11 +466,27 @@ const moveFile = async (source, directory, desiredName, onProgress) => {
 
   let placed;
   try {
-    await copyWithProgress(source, temporary, onProgress);
+    // A replacement starts from a second link to the cache file where there can
+    // be one: the cache keeps its own until the file is in place, so a move that
+    // fails can be tried again.
+    const linked =
+      replacing &&
+      (await fs.link(source, temporary).then(
+        () => true,
+        () => false
+      ));
+    if (!linked) await copyWithProgress(source, temporary, onProgress);
 
     // A long copy holds no name while it runs, so the name is taken only now,
     // the same way: whatever arrived under it meanwhile is kept.
-    placed = await placeWithoutOverwrite(temporary, directory, desiredName);
+    placed = await placeUpload({
+      temporaryPath: temporary,
+      directory,
+      desiredName,
+      onConflict,
+      logicalPath: logicalRelativePath,
+      context,
+    });
   } catch (err) {
     try {
       await fs.rm(temporary, { force: true });
@@ -651,7 +679,7 @@ const finalizeUpload = async (nodeReq, upload) => {
 
   let placed;
   try {
-    placed = await moveFile(sourcePath, target.destinationDir, desiredName, (copiedBytes) => {
+    placed = await moveFile(sourcePath, target, (copiedBytes) => {
       const entry = finalizations.get(upload.id);
       if (entry) entry.copiedBytes = copiedBytes;
     });
@@ -669,7 +697,11 @@ const finalizeUpload = async (nodeReq, upload) => {
   // that fails leaves them to the periodic reconciliation, never the upload.
   try {
     const stats = await fs.stat(placed.path);
-    await folderSizeHooks.onFileWritten(placed.path, stats.size);
+    if (Number.isFinite(placed.replacedSize)) {
+      await folderSizeHooks.onFileReplaced(placed.path, placed.replacedSize, stats.size);
+    } else {
+      await folderSizeHooks.onFileWritten(placed.path, stats.size);
+    }
   } catch (err) {
     logger.debug({ err, path: placed.path }, 'Folder sizes were not told about a chunked upload');
   }
@@ -805,6 +837,20 @@ const buildServer = () =>
       const { nodeReq } = getContext(req);
       const target = await resolveTusUploadTarget(nodeReq, upload.metadata || {});
       const uploadSize = Number.isFinite(upload.size) ? upload.size : null;
+
+      // Refused before the bytes are sent rather than after an hour of them.
+      if (wantsReplace(target.onConflict)) {
+        try {
+          await assertReplaceAllowed({
+            target: target.destinationPath,
+            logicalPath: target.logicalRelativePath,
+            context: target.context,
+          });
+        } catch (err) {
+          if (err instanceof ForbiddenError) throw tusError(403, err.message);
+          throw err;
+        }
+      }
 
       // What a copy killed halfway left in the destination, as a direct upload
       // does before the same check: what it removes is space about to be measured.

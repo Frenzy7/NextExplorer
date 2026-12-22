@@ -132,6 +132,7 @@ const SOURCES = {
   collabora: 'collabora',
   restore: 'restore',
   external: 'external',
+  upload: 'upload',
 };
 
 const sourceLabel = (source) => (SOURCES[source] ? t(`versions.source.${SOURCES[source]}`) : '');

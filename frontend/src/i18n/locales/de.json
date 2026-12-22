@@ -415,6 +415,23 @@
     "uploads": "{count} {items} werden hochgeladen",
     "finalizing": "Wird abgeschlossen"
   },
+  "uploadConflict": {
+    "fileTitle": "Datei existiert bereits",
+    "folderTitle": "Ordner existiert bereits",
+    "fileBody": "„{name}“ ist bereits in diesem Ordner vorhanden.",
+    "folderBody": "Ein Ordner namens „{name}“ ist hier bereits vorhanden.",
+    "existing": "Bereits vorhanden",
+    "incoming": "Wird hochgeladen",
+    "replaceHint": "„Ersetzen“ behält die alte Datei als frühere Version, wenn der Versionsverlauf aktiviert ist und dafür Platz hat.",
+    "mergeHint": "„Zusammenführen“ legt die Dateien in den vorhandenen Ordner und fragt bei gleichnamigen Dateien nach.",
+    "cannotReplace": "Sie haben keine Berechtigung, diese Datei zu ersetzen.",
+    "applyToAll": "Für alle übrigen ebenso verfahren ({count})",
+    "replace": "Ersetzen",
+    "skip": "Überspringen",
+    "keepBoth": "Beide behalten",
+    "merge": "Zusammenführen",
+    "cancelUpload": "Upload abbrechen"
+  },
   "info": {
     "aria": "Info-Panel",
     "fileName": "Dateiname",
@@ -1272,7 +1289,8 @@
       "onlyoffice": "ONLYOFFICE",
       "collabora": "Collabora",
       "restore": "Wiederhergestellte Version",
-      "external": "Außerhalb der App geändert"
+      "external": "Außerhalb der App geändert",
+      "upload": "Upload"
     },
     "actions": {
       "menu": "Aktionen für die Version",
