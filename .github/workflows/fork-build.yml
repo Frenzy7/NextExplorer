@@ -91,6 +91,31 @@ jobs:
         run: |
           echo "image=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/nextexplorer" >> "$GITHUB_OUTPUT"
           echo "sha=${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+      - name: Build for the check
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/amd64
+          load: true
+          tags: check:local
+          build-args: |
+            GIT_COMMIT=${{ github.sha }}
+            GIT_BRANCH=${{ github.ref_name }}
+            REPO_URL=https://github.com/${{ github.repository }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: The container starts and answers
+        run: |
+          mkdir -p files/Docs && echo old > files/Docs/a.txt
+          docker run -d --name check -p 3000:3000 -e AUTH_MODE=disabled -v "$PWD/files:/mnt" check:local
+          for i in $(seq 60); do curl -sf localhost:3000/healthz && break; sleep 1; done
+          docker exec check ffmpeg -version | head -1
+          curl -sf localhost:3000/api/upload/conflicts -H 'Content-Type: application/json' \
+            -d '{"uploadTo":"Docs","paths":["a.txt","free.txt"]}' | tee answer.json
+          grep -q '"path":"a.txt","kind":"file"' answer.json
+          ! grep -q free.txt answer.json
+      - if: failure()
+        run: docker logs check
       - uses: docker/build-push-action@v6
         with:
           context: .
@@ -104,4 +129,3 @@ jobs:
             ${{ steps.name.outputs.image }}:latest
             ${{ steps.name.outputs.image }}:${{ steps.name.outputs.sha }}
           cache-from: type=gha
-          cache-to: type=gha,mode=max

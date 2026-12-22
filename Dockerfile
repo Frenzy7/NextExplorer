@@ -1,6 +1,8 @@
 # syntax=docker/dockerfile:1
 
-ARG FFMPEG_IMAGE=ghcr.io/nxzai/nextexplorer-ffmpeg:8.1.3
+# This fork cannot pull the project's private FFmpeg image, so it takes the same
+# binaries out of the image the project publishes.
+ARG FFMPEG_IMAGE=docker.io/nxzai/explorer:v4.0.1
 FROM ${FFMPEG_IMAGE} AS ffmpeg
 
 
@@ -113,8 +115,8 @@ ARG INCLUDE_RAW=true
 # Buildx selects the matching amd64 or arm64 artifact from the manifest. The
 # application release copies two binaries; FFmpeg compilation runs only when
 # Dockerfile.ffmpeg changes or a new FFmpeg version is published.
-COPY --from=ffmpeg /ffmpeg /usr/local/bin/ffmpeg
-COPY --from=ffmpeg /ffprobe /usr/local/bin/ffprobe
+COPY --from=ffmpeg /usr/local/bin/ffmpeg /usr/local/bin/ffmpeg
+COPY --from=ffmpeg /usr/local/bin/ffprobe /usr/local/bin/ffprobe
 
 RUN apk add --no-cache \
       dav1d \
