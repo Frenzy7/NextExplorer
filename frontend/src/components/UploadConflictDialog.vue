@@ -29,7 +29,7 @@ const choose = (choice) => answer(choice, applyToAll.value);
 const plainButton =
   'rounded-md border border-zinc-300 px-4 py-2 text-sm font-medium text-zinc-700 transition-colors hover:bg-zinc-100 dark:border-zinc-600 dark:text-zinc-300 dark:hover:bg-zinc-700';
 const mainButton =
-  'rounded-md bg-accent px-4 py-2 text-sm font-medium text-white transition-opacity hover:opacity-90';
+  'rounded-md bg-zinc-900 px-4 py-2 text-sm font-medium text-white shadow-xs transition-colors hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200';
 </script>
 
 <template>

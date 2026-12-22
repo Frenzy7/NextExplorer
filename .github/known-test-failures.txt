@@ -1,0 +1,16 @@
+tests/services/file-transfer-cancel.test.js > Transfer cancellation > cancels a copy before deleting the folder it is writing into
+tests/services/file-transfer-cancel.test.js > Transfer cancellation > removes the partial target and keeps the source when a copy is cancelled
+tests/services/file-transfer-no-overwrite.test.js > with the native engine > a copy cancelled half-way > of a file (copy) leaves nothing of its own, and keeps what someone put there meanwhile
+tests/services/file-transfer-no-overwrite.test.js > with the native engine > a copy cancelled half-way > of a file (move across disks) leaves nothing of its own, and keeps what someone put there meanwhile
+tests/services/file-transfer-no-overwrite.test.js > with the native engine > a copy cancelled half-way > of a folder (copy) leaves nothing of its own, and keeps what someone put there meanwhile
+tests/services/file-transfer-no-overwrite.test.js > with the native engine > a copy cancelled half-way > of a folder (move across disks) leaves nothing of its own, and keeps what someone put there meanwhile
+tests/services/file-transfer-no-overwrite.test.js > with the native engine > a copy stopped half-way by a stop of the server > leaves a file the next start removes, and nothing visible it touches
+tests/services/file-transfer-no-overwrite.test.js > with the native engine > a copy stopped half-way by a stop of the server > leaves a folder the next start removes, and nothing visible it touches
+tests/services/file-transfer-no-overwrite.test.js > with the native engine > the folder-size hooks > are told nothing of a folder copy cancelled half-way
+tests/services/file-transfer-no-overwrite.test.js > with the native engine > the folder-size hooks > keep scans away from the hidden folder while it fills, and hold nothing once the copy is cancelled
+tests/services/file-transfer-no-overwrite.test.js > with the native engine > the folder-size hooks > keep scans away from the hidden folder while it fills, and hold nothing once the copy lands
+tests/services/file-transfer-no-overwrite.test.js > with the native engine > while a copy runs > a folder someone makes under its name keeps what they put in it
+tests/services/file-transfer-no-overwrite.test.js > with the native engine > while a copy runs > nothing of a file is under its name, only a hidden entry the journal records
+tests/services/file-transfer-no-overwrite.test.js > with the native engine > while a copy runs > nothing of a folder is under its name, only a hidden entry the journal records
+tests/services/trash-operations.test.js > restoring somewhere else > copies across disks, and lets the trash’s copy go only once the copy is whole
+tests/services/trash-operations.test.js > restoring somewhere else > stays in the trash when a copy across disks is cancelled, and leaves nothing behind

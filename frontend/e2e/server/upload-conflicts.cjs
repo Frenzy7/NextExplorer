@@ -91,11 +91,22 @@ const until = async (f, what) => {
     };
     const dlg = page.getByRole('dialog'),
       btn = (n) => page.locator(`[data-test="${n}"]`);
+    // A button whose colour class does not exist is white on white: it works,
+    // and nobody can see it.
+    const isVisible = async (name) => {
+      const [text, background] = await btn(name).evaluate((el) => {
+        const style = getComputedStyle(el);
+        return [style.color, style.backgroundColor];
+      });
+      assert(!/, 0\)$|transparent/.test(background), `${name} has no background`);
+      assert.notEqual(text, background);
+    };
     const F = (...n) => n.map((x) => `${src}/one/${x}.txt`);
     await upload(/upload file/i, F('a', 'b', 'c', 'd'));
     await dlg.waitFor();
     assert.match(await dlg.textContent(), /a\.txt/);
     await page.screenshot({ path: root + '/file.png' });
+    await isVisible('replace');
     assert(
       !sent.some((s) => /POST \/api\/upload(\/tus)?$/.test(s)),
       'nothing sent before the answer'
@@ -118,6 +129,7 @@ const until = async (f, what) => {
     await upload(/upload folder/i, src + '/Trip');
     await dlg.waitFor();
     await page.screenshot({ path: root + '/folder.png' });
+    await isVisible('merge');
     await btn('merge').click();
     await page.getByText(/Trip\/x\.txt” is/).waitFor();
     await btn('replace').click();
