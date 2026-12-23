@@ -437,8 +437,7 @@
       "differentSizeOrNewer": "seulement si la taille est différente ou si le fichier envoyé est plus récent",
       "bigger": "seulement si le fichier envoyé est plus grand",
       "smaller": "seulement si le fichier envoyé est plus petit"
-    },
-    "ruleHint": "Les fichiers qui ne correspondent pas sont ignorés."
+    }
   },
   "info": {
     "aria": "Panneau d'informations",

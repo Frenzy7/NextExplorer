@@ -437,8 +437,7 @@
       "differentSizeOrNewer": "somente se o tamanho for diferente ou o arquivo enviado for mais recente",
       "bigger": "somente se o arquivo enviado for maior",
       "smaller": "somente se o arquivo enviado for menor"
-    },
-    "ruleHint": "Os arquivos que não atendem à condição são ignorados."
+    }
   },
   "info": {
     "aria": "Painel de informações",

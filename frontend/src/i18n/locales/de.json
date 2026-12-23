@@ -437,8 +437,7 @@
       "differentSizeOrNewer": "nur wenn die Größe abweicht oder der Upload neuer ist",
       "bigger": "nur wenn der Upload größer ist",
       "smaller": "nur wenn der Upload kleiner ist"
-    },
-    "ruleHint": "Dateien, auf die das nicht zutrifft, werden übersprungen."
+    }
   },
   "info": {
     "aria": "Info-Panel",

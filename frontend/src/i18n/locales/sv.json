@@ -437,8 +437,7 @@
       "differentSizeOrNewer": "bara om storleken skiljer sig eller den uppladdade filen är nyare",
       "bigger": "bara om den uppladdade filen är större",
       "smaller": "bara om den uppladdade filen är mindre"
-    },
-    "ruleHint": "Filer som inte uppfyller villkoret hoppas över."
+    }
   },
   "info": {
     "aria": "Infopanel",

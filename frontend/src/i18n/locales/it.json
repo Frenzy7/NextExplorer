@@ -437,8 +437,7 @@
       "differentSizeOrNewer": "solo se la dimensione è diversa o il file caricato è più recente",
       "bigger": "solo se il file caricato è più grande",
       "smaller": "solo se il file caricato è più piccolo"
-    },
-    "ruleHint": "I file che non corrispondono vengono saltati."
+    }
   },
   "info": {
     "aria": "Pannello informazioni",

@@ -437,8 +437,7 @@
       "differentSizeOrNewer": "tylko jeśli rozmiar jest inny lub przesyłany plik jest nowszy",
       "bigger": "tylko jeśli przesyłany plik jest większy",
       "smaller": "tylko jeśli przesyłany plik jest mniejszy"
-    },
-    "ruleHint": "Pliki, które nie spełniają warunku, są pomijane."
+    }
   },
   "info": {
     "aria": "Panel informacji",

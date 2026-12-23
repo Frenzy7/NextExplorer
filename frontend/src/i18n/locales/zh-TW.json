@@ -437,8 +437,7 @@
       "differentSizeOrNewer": "僅當大小不同或上傳的檔案較新時",
       "bigger": "僅當上傳的檔案較大時",
       "smaller": "僅當上傳的檔案較小時"
-    },
-    "ruleHint": "不符合條件的檔案會被略過。"
+    }
   },
   "info": {
     "aria": "資訊面板",

@@ -437,8 +437,7 @@
       "differentSizeOrNewer": "doar dacă dimensiunea este diferită sau fișierul încărcat este mai nou",
       "bigger": "doar dacă fișierul încărcat este mai mare",
       "smaller": "doar dacă fișierul încărcat este mai mic"
-    },
-    "ruleHint": "Fișierele care nu corespund sunt omise."
+    }
   },
   "info": {
     "aria": "Panou informații",

@@ -85,9 +85,6 @@ const mainButton =
             </option>
           </select>
         </label>
-        <p v-if="rule !== 'always'" class="mt-1 text-zinc-500 dark:text-zinc-400">
-          {{ t('uploadConflict.ruleHint') }}
-        </p>
       </div>
 
       <label v-if="question.remaining > 0" class="mt-4 flex items-center gap-2">
