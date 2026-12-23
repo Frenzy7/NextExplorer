@@ -422,7 +422,6 @@
     "folderBody": "此处已有名为“{name}”的文件夹。",
     "existing": "现有项目",
     "incoming": "正在上传",
-    "replaceHint": "如果版本历史记录已开启且有足够空间，“替换”会将旧文件保留为历史版本。",
     "mergeHint": "“合并”会将文件放入现有文件夹，并就同名文件向您询问。",
     "cannotReplace": "您没有替换此文件的权限。",
     "applyToAll": "对所有剩余项目执行相同操作（{count}）",

@@ -68,10 +68,8 @@ const mainButton =
         <dd>{{ describe(question.incoming) }}</dd>
       </dl>
 
-      <p class="text-zinc-500 dark:text-zinc-400">
-        <template v-if="isFolder">{{ t('uploadConflict.mergeHint') }}</template>
-        <template v-else-if="canReplace">{{ t('uploadConflict.replaceHint') }}</template>
-        <template v-else>{{ t('uploadConflict.cannotReplace') }}</template>
+      <p v-if="isFolder || !canReplace" class="text-zinc-500 dark:text-zinc-400">
+        {{ isFolder ? t('uploadConflict.mergeHint') : t('uploadConflict.cannotReplace') }}
       </p>
 
       <div v-if="offersRules" class="mt-4">

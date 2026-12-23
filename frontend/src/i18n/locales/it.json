@@ -422,7 +422,6 @@
     "folderBody": "Qui è già presente una cartella denominata «{name}».",
     "existing": "Già presente",
     "incoming": "In caricamento",
-    "replaceHint": "Sostituisci conserva il vecchio file come versione precedente se la cronologia delle versioni è attiva e ha spazio per contenerlo.",
     "mergeHint": "Unisci inserisce i file nella cartella esistente e chiede cosa fare con i file con lo stesso nome.",
     "cannotReplace": "Non hai il permesso di sostituire questo file.",
     "applyToAll": "Fai lo stesso per tutti i rimanenti ({count})",

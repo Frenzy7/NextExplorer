@@ -422,7 +422,6 @@
     "folderBody": "Ein Ordner namens „{name}“ ist hier bereits vorhanden.",
     "existing": "Bereits vorhanden",
     "incoming": "Wird hochgeladen",
-    "replaceHint": "„Ersetzen“ behält die alte Datei als frühere Version, wenn der Versionsverlauf aktiviert ist und dafür Platz hat.",
     "mergeHint": "„Zusammenführen“ legt die Dateien in den vorhandenen Ordner und fragt bei gleichnamigen Dateien nach.",
     "cannotReplace": "Sie haben keine Berechtigung, diese Datei zu ersetzen.",
     "applyToAll": "Für alle übrigen ebenso verfahren ({count})",

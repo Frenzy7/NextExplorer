@@ -422,7 +422,6 @@
     "folderBody": "Există deja aici un dosar numit „{name}”.",
     "existing": "Deja existent",
     "incoming": "Se încarcă",
-    "replaceHint": "Înlocuirea păstrează fișierul vechi ca versiune anterioară dacă istoricul versiunilor este activat și are loc pentru el.",
     "mergeHint": "Îmbinarea pune fișierele în dosarul existent și întreabă ce să facă cu fișierele cu același nume.",
     "cannotReplace": "Nu aveți permisiunea de a înlocui acest fișier.",
     "applyToAll": "Aplicați la fel pentru toate cele rămase ({count})",

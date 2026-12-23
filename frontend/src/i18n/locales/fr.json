@@ -422,7 +422,6 @@
     "folderBody": "Un dossier nommé « {name} » est déjà présent ici.",
     "existing": "Déjà présent",
     "incoming": "Téléversement",
-    "replaceHint": "Remplacer garde l'ancien fichier comme version antérieure si l'historique des versions est activé et a assez de place pour lui.",
     "mergeHint": "Fusionner place les fichiers dans le dossier existant et vous interroge pour les fichiers portant le même nom.",
     "cannotReplace": "Vous n'avez pas l'autorisation de remplacer ce fichier.",
     "applyToAll": "Faire de même pour tous les éléments restants ({count})",

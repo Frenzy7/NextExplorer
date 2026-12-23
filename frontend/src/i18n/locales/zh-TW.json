@@ -422,7 +422,6 @@
     "folderBody": "此處已有名為「{name}」的檔案夾。",
     "existing": "現有項目",
     "incoming": "正在上傳",
-    "replaceHint": "如果版本歷程記錄已開啟且有足夠空間，「取代」會將舊檔案保留為先前版本。",
     "mergeHint": "「合併」會將檔案放入現有檔案夾，並就同名檔案向您詢問。",
     "cannotReplace": "您沒有取代此檔案的權限。",
     "applyToAll": "對所有剩餘項目執行相同操作（{count}）",

@@ -422,7 +422,6 @@
     "folderBody": "Aquí ya hay una carpeta llamada «{name}».",
     "existing": "Ya existente",
     "incoming": "Subiendo",
-    "replaceHint": "Reemplazar conserva el archivo antiguo como versión anterior si el historial de versiones está activado y tiene espacio para él.",
     "mergeHint": "Combinar coloca los archivos en la carpeta existente y pregunta por los archivos con el mismo nombre.",
     "cannotReplace": "No tiene permiso para reemplazar este archivo.",
     "applyToAll": "Hacer lo mismo con todos los restantes ({count})",

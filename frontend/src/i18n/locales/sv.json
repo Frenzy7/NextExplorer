@@ -422,7 +422,6 @@
     "folderBody": "Det finns redan en mapp med namnet ”{name}” här.",
     "existing": "Finns redan",
     "incoming": "Laddas upp",
-    "replaceHint": "Ersätt behåller den gamla filen som en tidigare version när versionshistoriken är på och har plats för den.",
     "mergeHint": "Slå samman lägger filerna i den befintliga mappen och frågar om filer med samma namn.",
     "cannotReplace": "Du har inte behörighet att ersätta den här filen.",
     "applyToAll": "Gör samma sak för alla återstående ({count})",

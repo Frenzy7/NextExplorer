@@ -422,7 +422,6 @@
     "folderBody": "Er staat hier al een map met de naam \"{name}\".",
     "existing": "Al aanwezig",
     "incoming": "Wordt geüpload",
-    "replaceHint": "Vervangen bewaart het oude bestand als eerdere versie als de versiegeschiedenis aan staat en er ruimte voor is.",
     "mergeHint": "Samenvoegen zet de bestanden in de bestaande map en vraagt wat er moet gebeuren met bestanden met dezelfde naam.",
     "cannotReplace": "U hebt geen toestemming om dit bestand te vervangen.",
     "applyToAll": "Hetzelfde doen voor alle resterende ({count})",
