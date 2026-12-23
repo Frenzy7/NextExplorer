@@ -430,7 +430,16 @@
     "skip": "Überspringen",
     "keepBoth": "Beide behalten",
     "merge": "Zusammenführen",
-    "cancelUpload": "Upload abbrechen"
+    "cancelUpload": "Upload abbrechen",
+    "rules": {
+      "always": "immer",
+      "newer": "nur wenn der Upload neuer ist",
+      "differentSize": "nur wenn die Größe abweicht",
+      "differentSizeOrNewer": "nur wenn die Größe abweicht oder der Upload neuer ist",
+      "bigger": "nur wenn der Upload größer ist",
+      "smaller": "nur wenn der Upload kleiner ist"
+    },
+    "ruleHint": "Dateien, auf die das nicht zutrifft, werden übersprungen."
   },
   "info": {
     "aria": "Info-Panel",

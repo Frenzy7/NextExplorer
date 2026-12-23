@@ -430,7 +430,16 @@
     "skip": "跳过",
     "keepBoth": "保留两者",
     "merge": "合并",
-    "cancelUpload": "取消上传"
+    "cancelUpload": "取消上传",
+    "rules": {
+      "always": "始终",
+      "newer": "仅当上传的文件较新时",
+      "differentSize": "仅当大小不同时",
+      "differentSizeOrNewer": "仅当大小不同或上传的文件较新时",
+      "bigger": "仅当上传的文件较大时",
+      "smaller": "仅当上传的文件较小时"
+    },
+    "ruleHint": "不符合条件的文件将被跳过。"
   },
   "info": {
     "aria": "信息面板",

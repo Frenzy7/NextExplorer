@@ -430,7 +430,16 @@
     "skip": "Hoppa över",
     "keepBoth": "Behåll båda",
     "merge": "Slå samman",
-    "cancelUpload": "Avbryt uppladdning"
+    "cancelUpload": "Avbryt uppladdning",
+    "rules": {
+      "always": "alltid",
+      "newer": "bara om den uppladdade filen är nyare",
+      "differentSize": "bara om storleken skiljer sig",
+      "differentSizeOrNewer": "bara om storleken skiljer sig eller den uppladdade filen är nyare",
+      "bigger": "bara om den uppladdade filen är större",
+      "smaller": "bara om den uppladdade filen är mindre"
+    },
+    "ruleHint": "Filer som inte uppfyller villkoret hoppas över."
   },
   "info": {
     "aria": "Infopanel",

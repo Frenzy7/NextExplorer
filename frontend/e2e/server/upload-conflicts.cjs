@@ -162,6 +162,48 @@ const until = async (f, what) => {
     await btn('replace').click();
     await until(() => r('b.txt') === 'new b' && r('c.txt') === 'new c', 'all');
     console.log(label, 'folder keep both, cancel, replace all OK');
+    // One answer for a selection: only what matches the rule is sent.
+    const sets = { same: ['12345', '12345'], big: ['12', '12345'], small: ['12345', '12'] };
+    const rules = {
+      differentSize: ['big', 'small'],
+      bigger: ['big'],
+      smaller: ['small'],
+      newer: ['big', 'same', 'small'],
+      differentSizeOrNewer: ['big', 'small'],
+    };
+    for (const [rule, replaced] of Object.entries(rules)) {
+      const names = Object.keys(sets).map((name) => `${rule}-${name}.txt`);
+      const day = 86400;
+      const now = Date.now() / 1000;
+      fs.mkdirSync(`${src}/rules`, { recursive: true });
+      Object.values(sets).forEach(([before, after], i) => {
+        fs.writeFileSync(`${vol}/${names[i]}`, before);
+        fs.writeFileSync(`${src}/rules/${names[i]}`, after.replace('1', 'N'));
+        // For "newer" the uploads are a day newer, for the others a day older.
+        const age = rule === 'newer' ? 2 * day : 0;
+        fs.utimesSync(`${vol}/${names[i]}`, now - age, now - age);
+        fs.utimesSync(`${src}/rules/${names[i]}`, now - day, now - day);
+      });
+      await page.waitForTimeout(500);
+      await upload(
+        /upload file/i,
+        names.map((name) => `${src}/rules/${name}`)
+      );
+      await dlg.waitFor();
+      await btn('replace-rule').selectOption(rule);
+      assert(await btn('apply-to-all').isChecked(), 'a rule covers the rest');
+      if (rule === 'differentSizeOrNewer') await page.screenshot({ path: root + '/rule.png' });
+      await btn('replace').click();
+      const isNew = () =>
+        Object.keys(sets)
+          .filter((name) => r(`${rule}-${name}.txt`).includes('N'))
+          .sort();
+      await until(() => isNew().length >= replaced.length, rule);
+      await page.waitForTimeout(500);
+      assert.deepEqual(isNew(), replaced, rule);
+      assert(!list().some((name) => name.startsWith(rule) && name.includes('(1)')), rule);
+    }
+    console.log(label, 'replace rules OK:', Object.keys(rules).join(', '));
     const Db = require('better-sqlite3');
     const db = new Db(root + '/config/app.db', { readonly: true });
     const kept = db
@@ -175,7 +217,10 @@ const until = async (f, what) => {
         return fs.readFileSync(f, 'utf8');
       })
       .sort();
-    assert.deepEqual(kept, ['old a', 'old b', 'old c', 'old x']);
+    assert.deepEqual(
+      kept.filter((text) => text.startsWith('old')),
+      ['old a', 'old b', 'old c', 'old x']
+    );
     console.log(label, 'old contents kept as versions:', kept.join(', '));
     assert.deepEqual(
       fs.readdirSync(vol).filter((n) => /uploading|tmp$/.test(n)),

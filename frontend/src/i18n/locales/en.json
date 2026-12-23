@@ -430,7 +430,16 @@
     "skip": "Skip",
     "keepBoth": "Keep both",
     "merge": "Merge",
-    "cancelUpload": "Cancel upload"
+    "cancelUpload": "Cancel upload",
+    "rules": {
+      "always": "always",
+      "newer": "only if the upload is newer",
+      "differentSize": "only if the size is different",
+      "differentSizeOrNewer": "only if the size is different or the upload is newer",
+      "bigger": "only if the upload is bigger",
+      "smaller": "only if the upload is smaller"
+    },
+    "ruleHint": "Files that do not match are skipped."
   },
   "info": {
     "aria": "Info panel",

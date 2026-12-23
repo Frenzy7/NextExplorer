@@ -52,7 +52,7 @@ describe('the question about a name already taken', () => {
     expect(button('apply-to-all')).toBeNull();
     button('replace').click();
 
-    expect(await pending).toEqual({ choice: 'replace', all: false });
+    expect(await pending).toEqual({ choice: 'replace', all: false, rule: 'always' });
     await flushPromises();
     expect(document.querySelector('[role="dialog"]')).toBeNull();
   });
@@ -62,13 +62,41 @@ describe('the question about a name already taken', () => {
     button('apply-to-all').click();
     await flushPromises();
     button('skip').click();
-    expect(await pending).toEqual({ choice: 'skip', all: true });
+    expect(await pending).toEqual({ choice: 'skip', all: true, rule: 'always' });
 
     const next = prompt.ask(aFile({ remaining: 3 }));
     await flushPromises();
     expect(button('apply-to-all').checked).toBe(false);
     button('keep-both').click();
-    expect(await next).toEqual({ choice: 'keepBoth', all: false });
+    expect(await next).toEqual({ choice: 'keepBoth', all: false, rule: 'always' });
+  });
+
+  it('offers a rule for the remaining files, ticks "all", and forgets both', async () => {
+    const { pending } = await asking(aFile({ remaining: 2 }));
+    const menu = button('replace-rule');
+    expect(menu.options).toHaveLength(6);
+    expect(menu.value).toBe('always');
+    menu.value = 'bigger';
+    menu.dispatchEvent(new Event('change'));
+    await flushPromises();
+    expect(button('apply-to-all').checked).toBe(true);
+    button('replace').click();
+    expect(await pending).toEqual({ choice: 'replace', all: true, rule: 'bigger' });
+
+    prompt.ask(aFile({ remaining: 1 }));
+    await flushPromises();
+    expect(button('replace-rule').value).toBe('always');
+    expect(button('apply-to-all').checked).toBe(false);
+  });
+
+  it.each([
+    ['one file', { remaining: 0 }],
+    ['a file that cannot be replaced', { remaining: 2, canReplace: false }],
+    ['a file that cannot be compared', { remaining: 2, canCompare: false }],
+  ])('offers no rule for %s', async (_name, extra) => {
+    await asking(aFile(extra));
+
+    expect(button('replace-rule')).toBeNull();
   });
 
   it('does not offer to replace what cannot be', async () => {

@@ -430,7 +430,16 @@
     "skip": "Overslaan",
     "keepBoth": "Beide behouden",
     "merge": "Samenvoegen",
-    "cancelUpload": "Upload annuleren"
+    "cancelUpload": "Upload annuleren",
+    "rules": {
+      "always": "altijd",
+      "newer": "alleen als de upload nieuwer is",
+      "differentSize": "alleen als de grootte verschilt",
+      "differentSizeOrNewer": "alleen als de grootte verschilt of de upload nieuwer is",
+      "bigger": "alleen als de upload groter is",
+      "smaller": "alleen als de upload kleiner is"
+    },
+    "ruleHint": "Bestanden die niet voldoen, worden overgeslagen."
   },
   "info": {
     "aria": "Infopaneel",

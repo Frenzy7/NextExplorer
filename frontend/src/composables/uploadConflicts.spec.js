@@ -1,6 +1,11 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { CONFLICT_CHECK_LIMIT, resolveUploadConflicts } from './uploadConflicts';
+import {
+  CONFLICT_CHECK_LIMIT,
+  REPLACE_RULES,
+  matchesReplaceRule,
+  resolveUploadConflicts,
+} from './uploadConflicts';
 
 /**
  * Which questions are asked, and what an answer covers. "Do the same for all"
@@ -133,5 +138,98 @@ describe('settling names already taken', () => {
     await resolveUploadConflicts({ files, check, ask: vi.fn() });
 
     expect(check.mock.calls.map(([, paths]) => paths.length)).toEqual([CONFLICT_CHECK_LIMIT, 1]);
+  });
+});
+
+describe('replacing under a rule', () => {
+  const OLD = '2026-01-01T10:00:00.000Z';
+  const at = (iso) => new Date(iso).getTime();
+  const there = { size: 100, modified: OLD };
+
+  it.each([
+    ['same size, same date', { size: 100, modified: at(OLD) }, []],
+    [
+      'same size, newer',
+      { size: 100, modified: at(OLD) + 5000 },
+      ['newer', 'differentSizeOrNewer'],
+    ],
+    ['same size, older', { size: 100, modified: at(OLD) - 5000 }, []],
+    [
+      'bigger and older',
+      { size: 101, modified: at(OLD) - 5000 },
+      ['differentSize', 'differentSizeOrNewer', 'bigger'],
+    ],
+    [
+      'smaller and newer',
+      { size: 99, modified: at(OLD) + 5000 },
+      ['newer', 'differentSize', 'differentSizeOrNewer', 'smaller'],
+    ],
+    ['empty', { size: 0, modified: at(OLD) }, ['differentSize', 'differentSizeOrNewer', 'smaller']],
+    ['newer by less than a second', { size: 100, modified: at(OLD) + 900 }, []],
+  ])('%s', (_name, incoming, expected) => {
+    const matching = REPLACE_RULES.filter((rule) => matchesReplaceRule(rule, there, incoming));
+    expect(matching).toEqual(['always', ...expected]);
+  });
+
+  it('does not guess when a size or date is missing', () => {
+    const noDate = { size: 100 };
+    const noSize = { modified: at(OLD) };
+    expect(matchesReplaceRule('newer', there, noDate)).toBeNull();
+    expect(matchesReplaceRule('newer', there, { size: 1, modified: 'x' })).toBeNull();
+    expect(matchesReplaceRule('bigger', there, noSize)).toBeNull();
+    expect(matchesReplaceRule('smaller', there, noSize)).toBeNull();
+    expect(matchesReplaceRule('differentSize', there, noSize)).toBeNull();
+    expect(matchesReplaceRule('differentSizeOrNewer', there, noDate)).toBeNull();
+    expect(matchesReplaceRule('differentSizeOrNewer', there, { size: 7 })).toBe(true);
+  });
+
+  const taken = { a: { ...FILE, ...there }, b: { ...FILE, ...there }, c: { ...FILE, ...there } };
+
+  it('replaces what matches and skips the rest, after one answer', async () => {
+    const { ask } = answering({ choice: 'replace', all: true, rule: 'bigger' });
+    const outcome = await resolveUploadConflicts({
+      files: [file('a', { size: 50 }), file('b', { size: 150 }), file('c', { size: 100 })],
+      check: holding(taken),
+      ask,
+    });
+
+    expect(ask).toHaveBeenCalledTimes(1);
+    expect([...outcome.replace]).toEqual(['b']);
+    expect([...outcome.skip]).toEqual(['a', 'c']);
+  });
+
+  it('asks about a file the rule cannot judge, without offering a rule', async () => {
+    const { ask, questions } = answering(
+      { choice: 'replace', all: true, rule: 'newer' },
+      { choice: 'replace', rule: 'newer' }
+    );
+    const newer = { size: 100, modified: at(OLD) + 5000 };
+    const outcome = await resolveUploadConflicts({
+      files: [file('a', newer), file('b', { size: 100 }), file('c', newer)],
+      check: holding(taken),
+      ask,
+    });
+
+    expect(questions.map(({ name, canCompare }) => [name, canCompare])).toEqual([
+      ['a', true],
+      ['b', false],
+    ]);
+    expect([...outcome.replace]).toEqual(['a', 'b', 'c']);
+    expect(outcome.skip.size).toBe(0);
+  });
+
+  it('keeps a rule to the file it was given for unless told otherwise', async () => {
+    const { ask } = answering(
+      { choice: 'replace', all: false, rule: 'smaller' },
+      { choice: 'replace', all: false, rule: 'always' }
+    );
+    const outcome = await resolveUploadConflicts({
+      files: [file('a', { size: 150 }), file('b', { size: 150 })],
+      check: holding(taken),
+      ask,
+    });
+
+    expect([...outcome.skip]).toEqual(['a']);
+    expect([...outcome.replace]).toEqual(['b']);
   });
 });

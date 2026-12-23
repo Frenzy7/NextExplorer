@@ -16,12 +16,12 @@ export function useUploadConflictPrompt() {
   const question = ref(null);
   let resolvePending = null;
 
-  const answer = (choice, all = false) => {
+  const answer = (choice, all = false, rule = 'always') => {
     if (!resolvePending) return;
     const resolve = resolvePending;
     resolvePending = null;
     question.value = null;
-    resolve({ choice, all });
+    resolve({ choice, all, rule });
   };
 
   const cancel = () => answer('cancel');
